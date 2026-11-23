@@ -74,6 +74,12 @@ new Function(m[1])();
  // a click on the lake walks to the nearest shore instead of refusing
  {const lake=by('lake'),lx=lake.x+1,ly=lake.y+1,wk=T.KINDS[T.kind[ly*T.W+lx]],n=T.nearestOpen(lx,ly);console.log('lake tile',wk,'-> nearest reachable',n&&n.join(','),n?T.KINDS[T.kind[n[1]*T.W+n[0]]]:'');if(!n||!T.reach[n[1]*T.W+n[0]]||T.reach[ly*T.W+lx])bad++;
   T.walkTo(lx,ly);const g=T.goal;console.log('walkTo lake: goal',g&&g.join(','),'path',T.hero.path.length);if(!g||!T.hero.path.length)bad++;T.hero.path.length=0;}
+ // the tile art: every place has a picture, no roof hangs over a lane or over the house behind it, every house stays on its tile, and the sprites drawn for this map have whole rows
+ {let miss=0;for(const l of T.LM){const n=T.SP_HI[l.id]||l.sp;if(!T.LM_TILES[n]&&!T.HSPR[n])miss++;}
+  let roofs=0,houses=0,wide=0;for(let i=0;i<T.kind.length;i++){const k=T.KINDS[T.kind[i]];if(k!=='town'&&k!=='village')continue;for(let qi=0;qi<4;qi++){const hs=T.houseAt(i,qi);if(!hs)continue;houses++;if(hs.c0<0||hs.c0+hs.w>4)wide++;
+    if(hs.rows+hs.floors>2){const qy=qi>>1,ai=qy?i:i-T.W,ar=qy?1:3;if(ai<0){roofs++;continue;}if((T.quad[ai]>>(((qy?0:2)+(qi&1))*3))&7)roofs++;for(let c=hs.c0;c<hs.c0+hs.w;c++)if(T.stMask[ai]&(1<<(ar*4+c)))roofs++;}}}
+  let art=0;for(const k in T.CU_ART){const r=T.CU_ART[k][1];if(r.length!==16||r.some(q=>q.length!==r[0].length||q.length%16))art++;}
+  console.log('tiles: places without a picture',miss,'| houses',houses,'| roofs over a lane or a house',roofs,'| houses off their tile',wide,'| custom sprites with uneven rows',art);if(miss||roofs||wide||art||!houses)bad++;}
  console.log('fog level 7h',Math.round(T.fogLevel(7)),'12h',Math.round(T.fogLevel(12)));
  console.log('BAD',bad);process.exit(bad||moj?1:0);
 })();

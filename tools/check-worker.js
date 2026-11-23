@@ -27,6 +27,8 @@ const pr=spawn(edge,['--headless=new','--disable-gpu','--hide-scrollbars','--no-
   let ready=false;for(let i=0;i<120&&!ready;i++){await sleep(250);ready=await ev('!!globalThis.__T');}
   const ms=Date.now()-t0,wk=await ev('JSON.stringify(window.__wk)'),size=await ev('innerWidth+"x"+innerHeight+" scrollWidth "+document.documentElement.scrollWidth');
   await sleep(2500); // let the first chunks paint
+  // SAPA_CLICK=<element id>: click it first and give what it starts three seconds to fail (the sound switch, for one)
+  if(process.env.SAPA_CLICK){console.log('clicked',process.env.SAPA_CLICK,'->',await ev("(()=>{const e=document.getElementById('"+process.env.SAPA_CLICK+"');if(!e)return 'no such element';e.click();return e.getAttribute('aria-pressed')||'ok';})()"));await sleep(3000);}
   if(out){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(out,Buffer.from(shot.data,'base64'));}
   console.log('ready',ready,'after',ms,'ms | workers',wk,'| window',size,'| page errors',errors.length?errors.length+' in all, distinct: '+[...new Set(errors.map(e=>String(e).split('\n').slice(0,2).join(' ').replace(/file:\/\/\S*\//g,'')))].join(' / '):'none'); // an error in the frame loop repeats every frame: say each one once
   const w=JSON.parse(wk||'{}');process.exitCode=ready&&w.made>=1&&w.ok===1&&!w.fail&&!errors.length?0:1;
